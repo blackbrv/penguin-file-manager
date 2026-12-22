@@ -1,0 +1,50 @@
+[package]
+name = "penguin-file-manager"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+description = "A fast file manager for Linux that looks and feels like GNOME Files"
+license = "GPL-3.0-or-later"
+
+[dependencies]
+# 4.14 / 1.5 is the Ubuntu 24.04 baseline: don't raise without a reason.
+adw = { version = "0.9.2", package = "libadwaita", features = ["v1_5"] }
+gtk = { version = "0.11.5", package = "gtk4", features = ["v4_14"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+panic = "abort"
+strip = true
+
+[profile.dev]
+debug = "line-tables-only"
+
+# cargo install cargo-deb && cargo deb
+[package.metadata.deb]
+maintainer = "Penguin File Manager developers"
+section = "utils"
+depends = "$auto, gvfs, adwaita-icon-theme"
+recommends = "gvfs-backends, bubblewrap"
+suggests = "gnome-sushi, ffmpegthumbnailer"
+assets = [
+  ["target/release/penguin-file-manager", "usr/bin/", "755"],
+  ["data/org.penguin.FileManager.desktop", "usr/share/applications/", "644"],
+  ["data/org.penguin.FileManager.metainfo.xml", "usr/share/metainfo/", "644"],
+  ["data/icons/org.penguin.FileManager.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
+  ["data/icons/org.penguin.FileManager-symbolic.svg", "usr/share/icons/hicolor/symbolic/apps/", "644"],
+]
+
+# cargo install cargo-generate-rpm && cargo generate-rpm
+[package.metadata.generate-rpm]
+auto-req = "auto"
+assets = [
+  { source = "target/release/penguin-file-manager", dest = "/usr/bin/penguin-file-manager", mode = "755" },
+  { source = "data/org.penguin.FileManager.desktop", dest = "/usr/share/applications/org.penguin.FileManager.desktop", mode = "644" },
+  { source = "data/org.penguin.FileManager.metainfo.xml", dest = "/usr/share/metainfo/org.penguin.FileManager.metainfo.xml", mode = "644" },
+  { source = "data/icons/org.penguin.FileManager.svg", dest = "/usr/share/icons/hicolor/scalable/apps/org.penguin.FileManager.svg", mode = "644" },
+  { source = "data/icons/org.penguin.FileManager-symbolic.svg", dest = "/usr/share/icons/hicolor/symbolic/apps/org.penguin.FileManager-symbolic.svg", mode = "644" },
+]
+[package.metadata.generate-rpm.requires]
+gvfs = "*"
+adwaita-icon-theme = "*"

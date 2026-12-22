@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/org/penguin/FileManager">
+    <file>style.css</file>
+    <file>icons/scalable/actions/cut-symbolic.svg</file>
+    <file>icons/scalable/actions/emblem-readonly-symbolic.svg</file>
+    <file>icons/scalable/actions/emblem-symbolic-link-symbolic.svg</file>
+    <file>icons/scalable/actions/external-link-symbolic.svg</file>
+    <file>icons/scalable/actions/folder-search-symbolic.svg</file>
+    <file>icons/scalable/actions/funnel-outline-symbolic.svg</file>
+    <file>icons/scalable/actions/network-computer-symbolic.svg</file>
+    <file>icons/scalable/actions/quotation-symbolic.svg</file>
+  </gresource>
+</gresources>

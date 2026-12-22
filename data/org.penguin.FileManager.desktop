@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Penguin File Manager
+GenericName=File Manager
+Comment=Access and organize files
+Keywords=folder;manager;explore;disk;filesystem;files;
+Exec=penguin-file-manager %U
+Icon=org.penguin.FileManager
+Terminal=false
+StartupNotify=true
+Categories=GTK;System;FileTools;FileManager;
+MimeType=inode/directory;
+Actions=new-window;
+
+[Desktop Action new-window]
+Name=New Window
+Exec=penguin-file-manager --new-window

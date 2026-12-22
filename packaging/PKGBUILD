@@ -1,0 +1,31 @@
+# Builds the checkout this file is in: cd packaging && makepkg -si
+pkgname=penguin-file-manager
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='A fast file manager that looks and feels like GNOME Files'
+arch=(x86_64 aarch64)
+license=(GPL-3.0-or-later)
+depends=(gtk4 libadwaita gnome-autoar gvfs adwaita-icon-theme)
+makedepends=(cargo glib2-devel)
+optdepends=('sushi: previews with the space bar'
+            'bubblewrap: sandboxed thumbnailers'
+            'ffmpegthumbnailer: video thumbnails'
+            'gvfs-smb: Windows shares'
+            'gvfs-mtp: phones'
+            'gnome-disk-utility: Open in Disks')
+options=(!lto !debug)
+
+build() {
+  cd "$startdir/.."
+  cargo build --release --locked
+}
+
+check() {
+  cd "$startdir/.."
+  cargo test --locked
+}
+
+package() {
+  cd "$startdir/.."
+  make install PREFIX=/usr DESTDIR="$pkgdir"
+}

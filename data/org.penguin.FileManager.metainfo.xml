@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.penguin.FileManager</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Penguin File Manager</name>
+  <summary>Access and organize files</summary>
+  <description>
+    <p>A fast file manager written in Rust that looks and feels like GNOME Files, with themes, accent colors and custom styles.</p>
+  </description>
+  <launchable type="desktop-id">org.penguin.FileManager.desktop</launchable>
+  <provides><binary>penguin-file-manager</binary></provides>
+  <content_rating type="oars-1.1"/>
+  <releases><release version="0.1.0" date="2026-12-22"/></releases>
+</component>
