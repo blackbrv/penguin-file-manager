@@ -13,6 +13,12 @@ const DEFAULTS: &[(&str, &str)] = &[
     ("palette", "Default"),
     ("accent", "system"),
     ("density", "normal"),
+    ("button-style", "default"),
+    ("button-side", "system"),
+    // File names in `buttons_dir()`, empty for the style's own look
+    ("button-minimize", ""),
+    ("button-maximize", ""),
+    ("button-close", ""),
     ("sidebar-side", "left"),
     ("show-recent", "true"),
     ("show-starred", "true"),
@@ -257,7 +263,87 @@ pub fn apply_theme() {
         "dark" => adw::ColorScheme::ForceDark,
         _ => adw::ColorScheme::Default,
     });
-    CSS.with(|p| p.load_from_string(&theme_css(&get("palette"), &get("accent"), sm.is_dark())));
+    let mut css = theme_css(&get("palette"), &get("accent"), sm.is_dark());
+    css += button_style(&get("button-style"));
+    for name in BUTTONS {
+        // A missing picture must not leave an invisible button.
+        if let Some(file) = button_picture(name).filter(|f| f.is_file()) {
+            css += &picture_css(name, &gio::File::for_path(file).uri());
+        }
+    }
+    CSS.with(|p| p.load_from_string(&css));
+    if let Some(s) = gtk::Settings::default() {
+        match get("button-side").as_str() {
+            "left" => s.set_gtk_decoration_layout(Some("close,minimize,maximize:")),
+            "right" => s.set_gtk_decoration_layout(Some(":minimize,maximize,close")),
+            _ => s.reset_property("gtk-decoration-layout"),
+        }
+    }
+}
+
+// ---------------------------------------------------------------- window buttons
+
+pub const BUTTONS: [&str; 3] = ["minimize", "maximize", "close"];
+/// Twice the size it's shown at: sharp on 2x screens, and halves cleanly on others.
+const PICTURE_SIZE: i32 = 48;
+
+fn button_style(style: &str) -> &'static str {
+    match style {
+        "lights" => "\
+windowcontrols > button { min-width: 20px; padding-left: 2px; padding-right: 2px; }
+windowcontrols > button > image { -gtk-icon-size: 10px; padding: 2px; color: transparent; box-shadow: none; }
+windowcontrols:hover > button > image { color: rgba(0,0,0,.65); }
+windowcontrols > button.close > image { background: #ff5f57; }
+windowcontrols > button.minimize > image { background: #febc2e; }
+windowcontrols > button.maximize > image { background: #28c840; }
+",
+        "square" => "windowcontrols > button > image { border-radius: 5px; }\n",
+        "flat" => "\
+windowcontrols > button:not(:hover) > image { background: none; box-shadow: none; }
+windowcontrols > button.close:hover > image { background: #e01b24; color: white; }
+",
+        "accent" => "\
+windowcontrols > button > image { background: @accent_bg_color; color: @accent_fg_color; }
+windowcontrols > button:hover > image { filter: brightness(1.15); }
+",
+        _ => "",
+    }
+}
+
+fn picture_css(name: &str, uri: &str) -> String {
+    let b = format!("windowcontrols > button.{name}");
+    format!("\
+{b} > image, {b}:hover > image, windowcontrols:hover > button.{name} > image {{
+  background: url(\"{uri}\") center / contain no-repeat; color: transparent; box-shadow: none; border-radius: 0; -gtk-icon-size: 16px; padding: 4px;
+}}
+{b}:hover > image {{ filter: brightness(1.15); }}
+{b}:active > image {{ filter: brightness(.85); }}
+")
+}
+
+pub fn button_picture(name: &str) -> Option<PathBuf> {
+    let file = get(&format!("button-{name}"));
+    (!file.is_empty()).then(|| dir().join("buttons").join(file))
+}
+
+/// Uses any picture for a window button, or with `None` goes back to the style's own.
+/// It's stored as a small PNG: GTK reads those without a loader, and they keep transparency.
+pub fn set_button_picture(name: &str, source: Option<&std::path::Path>) -> Result<(), glib::Error> {
+    let old = button_picture(name);
+    let mut file = String::new();
+    if let Some(source) = source {
+        let picture = gtk::gdk_pixbuf::Pixbuf::from_file_at_scale(source, PICTURE_SIZE, PICTURE_SIZE, true)?;
+        // A new name each time, so the change is noticed.
+        file = format!("{name}-{}.png", glib::real_time());
+        let folder = dir().join("buttons");
+        std::fs::create_dir_all(&folder).map_err(|e| glib::Error::new(gio::IOErrorEnum::Failed, &e.to_string()))?;
+        picture.savev(folder.join(&file), "png", &[("compression", "9")])?;
+    }
+    set(&format!("button-{name}"), file);
+    if let Some(old) = old {
+        let _ = std::fs::remove_file(old);
+    }
+    Ok(())
 }
 
 pub fn user_css_path() -> PathBuf {
@@ -270,7 +356,7 @@ pub fn init_theme(display: &gdk::Display) {
     apply_theme();
     adw::StyleManager::default().connect_dark_notify(|_| apply_theme());
     on_change(|key| {
-        if matches!(key, "color-scheme" | "palette" | "accent") {
+        if matches!(key, "color-scheme" | "palette" | "accent") || key.starts_with("button-") {
             apply_theme();
         }
     });
@@ -307,6 +393,16 @@ mod tests {
         assert!(css.contains("@define-color accent_bg_color #5e81ac;"));
         // An explicit accent wins over the palette's.
         assert!(theme_css("Nord", "#ff0000", false).contains("accent_bg_color #ff0000"));
+    }
+
+    #[test]
+    fn button_pictures_shrink() {
+        let source = std::env::temp_dir().join(format!("penguin-button-{}.svg", std::process::id()));
+        std::fs::write(&source, r#"<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400"><rect width="800" height="400"/></svg>"#).unwrap();
+        let p = gtk::gdk_pixbuf::Pixbuf::from_file_at_scale(&source, PICTURE_SIZE, PICTURE_SIZE, true);
+        std::fs::remove_file(&source).unwrap();
+        let p = p.unwrap();
+        assert_eq!((p.width(), p.height()), (48, 24));
     }
 
     #[test]

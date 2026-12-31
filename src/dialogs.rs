@@ -742,6 +742,54 @@ fn draw_theme(cr: &gtk::cairo::Context, w: f64, h: f64, [window, view, sidebar, 
     let _ = cr.stroke();
 }
 
+/// Chooses a picture of the user's own for one window button.
+fn button_row(name: &'static str, title: &str) -> adw::ActionRow {
+    let row = adw::ActionRow::builder().title(title).build();
+    let preview = gtk::Image::builder().pixel_size(24).build();
+    let reset = gtk::Button::builder().icon_name("edit-undo-symbolic").tooltip_text("Remove Picture").valign(gtk::Align::Center).build();
+    reset.add_css_class("flat");
+    let choose = gtk::Button::builder().label("Choose…").valign(gtk::Align::Center).build();
+    row.add_prefix(&preview);
+    row.add_suffix(&reset);
+    row.add_suffix(&choose);
+    let show = {
+        let (preview, reset) = (preview.clone(), reset.clone());
+        move || {
+            let texture = config::button_picture(name).and_then(|p| gdk::Texture::from_filename(p).ok());
+            reset.set_visible(texture.is_some());
+            match texture {
+                Some(t) => preview.set_paintable(Some(&t)),
+                None => preview.set_icon_name(Some(&format!("window-{name}-symbolic"))),
+            }
+        }
+    };
+    show();
+    let s = show.clone();
+    reset.connect_clicked(move |_| {
+        let _ = config::set_button_picture(name, None);
+        s();
+    });
+    choose.connect_clicked(move |b| {
+        let filter = gtk::FileFilter::new();
+        filter.set_name(Some("Pictures"));
+        filter.add_mime_type("image/*");
+        let d = gtk::FileDialog::builder().title("Choose a Picture").default_filter(&filter).build();
+        let (win, show) = (b.root().and_downcast::<gtk::Window>(), show.clone());
+        glib::spawn_future_local(async move {
+            let Ok(file) = d.open_future(win.as_ref()).await else { return };
+            let result = match file.path() {
+                Some(p) => config::set_button_picture(name, Some(&p)),
+                None => Err(glib::Error::new(gio::IOErrorEnum::NotSupported, "The picture has to be on this device.")),
+            };
+            match result {
+                Ok(()) => show(),
+                Err(e) => error("Could Not Use This Picture", e.message()),
+            }
+        });
+    });
+    row
+}
+
 /// Themes as pictures; picking one applies it straight away.
 fn choose_theme(w: &impl IsA<gtk::Widget>, picked: impl Fn(&str) + 'static) {
     let flow = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).homogeneous(true).min_children_per_line(2).max_children_per_line(4)
@@ -873,6 +921,15 @@ pub fn preferences(w: &impl IsA<gtk::Widget>) {
             combo("color-scheme", "_Style", &[("system", "Follow System"), ("light", "Light"), ("dark", "Dark")]).upcast_ref(),
             theme.upcast_ref(),
             accent.upcast_ref(),
+        ]),
+        &group("Window Buttons", "Use your own picture for any button. Square ones fit best, in SVG, PNG or any other common format.", &[
+            combo("button-style", "Button St_yle", &[
+                ("default", "Default"), ("lights", "Traffic Lights"), ("square", "Rounded Squares"), ("flat", "Flat"), ("accent", "Accent Color"),
+            ]).upcast_ref(),
+            combo("button-side", "Button _Position", &[("system", "Follow System"), ("left", "Left"), ("right", "Right")]).upcast_ref(),
+            button_row("minimize", "Minimize").upcast_ref(),
+            button_row("maximize", "Maximize").upcast_ref(),
+            button_row("close", "Close").upcast_ref(),
         ]),
         &group("Layout", "", &[
             combo("density", "_Density", &[("normal", "Normal"), ("compact", "Compact")]).upcast_ref(),

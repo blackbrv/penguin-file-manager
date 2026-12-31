@@ -1,6 +1,6 @@
 [package]
 name = "penguin-file-manager"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 rust-version = "1.92"
 description = "A fast file manager for Linux that looks and feels like GNOME Files"
