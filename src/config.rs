@@ -123,36 +123,36 @@ pub const ACCENTS: &[(&str, &str)] = &[
 ];
 
 /// window, view, sidebar, foreground, accent
-type Colors = [&'static str; 5];
-pub const PALETTES: &[(&str, Option<(Colors, Colors)>)] = &[
-    ("Default", None),
-    ("Nord", Some((
-        ["#eceff4", "#f8f9fb", "#e5e9f0", "#2e3440", "#5e81ac"],
-        ["#2e3440", "#2b303b", "#3b4252", "#eceff4", "#5e81ac"],
-    ))),
-    ("Catppuccin", Some((
-        ["#eff1f5", "#f7f8fa", "#e6e9ef", "#4c4f69", "#8839ef"],
-        ["#1e1e2e", "#181825", "#28283d", "#cdd6f4", "#8a5fd0"],
-    ))),
-    ("Gruvbox", Some((
-        ["#fbf1c7", "#fdf6d8", "#ebdbb2", "#3c3836", "#af3a03"],
-        ["#282828", "#1d2021", "#32302f", "#ebdbb2", "#b8570f"],
-    ))),
-    ("Dracula", Some((
-        ["#f5f3fb", "#ffffff", "#e9e5f5", "#282a36", "#7c4dcc"],
-        ["#282a36", "#21222c", "#343746", "#f8f8f2", "#8b62d0"],
-    ))),
-    ("Black", Some((
-        ["#ffffff", "#ffffff", "#f2f2f2", "#000000", "#3584e4"],
-        ["#000000", "#000000", "#0f0f0f", "#ffffff", "#3584e4"],
-    ))),
+pub type Colors = [&'static str; 5];
+/// Name, light colours, dark colours. The first is libadwaita's own look, so its colours are only for the preview.
+pub const PALETTES: &[(&str, Colors, Colors)] = &[
+    ("Default", ["#fafafb", "#ffffff", "#ebebed", "#333338", "#3584e4"], ["#222226", "#1d1d20", "#2e2e32", "#ffffff", "#3584e4"]),
+    ("Nord", ["#eceff4", "#f8f9fb", "#e5e9f0", "#2e3440", "#5e81ac"], ["#2e3440", "#2b303b", "#3b4252", "#eceff4", "#5e81ac"]),
+    ("Catppuccin", ["#eff1f5", "#f7f8fa", "#e6e9ef", "#4c4f69", "#8839ef"], ["#1e1e2e", "#181825", "#28283d", "#cdd6f4", "#8a5fd0"]),
+    ("Dracula", ["#f5f3fb", "#ffffff", "#e9e5f5", "#282a36", "#7c4dcc"], ["#282a36", "#21222c", "#343746", "#f8f8f2", "#8b62d0"]),
+    ("Gruvbox", ["#fbf1c7", "#fdf6d8", "#ebdbb2", "#3c3836", "#af3a03"], ["#282828", "#1d2021", "#32302f", "#ebdbb2", "#b8570f"]),
+    ("Tokyo Night", ["#e6e7ed", "#f2f3f7", "#d9dbe5", "#343b58", "#2e63c7"], ["#1a1b26", "#16161e", "#24283b", "#c0caf5", "#4a6fd0"]),
+    ("Rosé Pine", ["#faf4ed", "#fffaf3", "#f2e9e1", "#4a4566", "#a0527a"], ["#191724", "#1f1d2e", "#26233a", "#e0def4", "#b4577a"]),
+    ("Everforest", ["#f3ead3", "#fdf6e3", "#e9e1c8", "#4b565c", "#5a7d1a"], ["#2d353b", "#272e33", "#374145", "#d3c6aa", "#5f8558"]),
+    ("Solarized", ["#eee8d5", "#fdf6e3", "#e6dfc9", "#40565e", "#2075b0"], ["#002b36", "#00242e", "#073642", "#c5cfcf", "#2176b0"]),
+    ("One", ["#f0f0f1", "#fafafa", "#e5e5e6", "#383a42", "#3a68d8"], ["#282c34", "#21252b", "#2f343e", "#d0d5de", "#3f7fc4"]),
+    ("Monokai", ["#f8f5ee", "#fffdf7", "#ede8dc", "#2d2a2e", "#c4265e"], ["#2d2a2e", "#221f22", "#3a373b", "#fcfcfa", "#c94570"]),
+    ("Kanagawa", ["#f2ecbc", "#f7f2d0", "#e7dba0", "#43436c", "#4d699b"], ["#1f1f28", "#181820", "#2a2a37", "#dcd7ba", "#5570a8"]),
+    ("GitHub", ["#f6f8fa", "#ffffff", "#eaeef2", "#1f2328", "#0969da"], ["#161b22", "#0d1117", "#21262d", "#e6edf3", "#2f6fd6"]),
+    ("Ayu", ["#f3f4f5", "#fcfcfc", "#e8eaed", "#4a5059", "#b85c00"], ["#1f2430", "#1a1f29", "#272d38", "#d6d2c4", "#b06a1c"]),
+    ("Material", ["#eceff1", "#fafafa", "#e0e6e9", "#263238", "#00796b"], ["#263238", "#1f292e", "#2f3d44", "#eeffff", "#00897b"]),
+    ("Synthwave", ["#f7effa", "#fffaff", "#ecdff2", "#34294f", "#c2268f"], ["#262335", "#1e1a2b", "#34294f", "#f4eefc", "#c72e98"]),
+    ("Ocean", ["#e8f1f8", "#f7fbfe", "#d9e7f2", "#16324a", "#0b74b5"], ["#0f1c2e", "#0b1624", "#172a42", "#d6e6f5", "#1c78c0"]),
+    ("Forest", ["#edf3ea", "#f9fcf7", "#dfe9da", "#22371f", "#3a7d34"], ["#16211a", "#111a14", "#1f2e24", "#dbe8dc", "#3c8246"]),
+    ("Coffee", ["#f3ebe2", "#fcf8f3", "#e8dbcd", "#3e2c20", "#8f5526"], ["#241c17", "#1c1612", "#32271f", "#eadfd3", "#9c6233"]),
+    ("Rose", ["#fceef1", "#fff9fa", "#f6dfe5", "#4a2430", "#c2345f"], ["#271a1f", "#1f1418", "#35242b", "#f5e1e7", "#c4486d"]),
+    ("Black", ["#ffffff", "#ffffff", "#f2f2f2", "#000000", "#3584e4"], ["#000000", "#000000", "#0f0f0f", "#ffffff", "#3584e4"]),
 ];
 
 fn theme_css(palette: &str, accent: &str, dark: bool) -> String {
     let mut vars: Vec<(&str, String)> = Vec::new();
-    let colors = PALETTES.iter().find(|p| p.0 == palette).and_then(|p| p.1);
-    if let Some((light, dark_colors)) = colors {
-        let [window, view, sidebar, fg, _] = if dark { dark_colors } else { light };
+    let colors = PALETTES.iter().find(|p| p.0 == palette).filter(|p| p.0 != "Default").map(|p| if dark { p.2 } else { p.1 });
+    if let Some([window, view, sidebar, fg, _]) = colors {
         for (names, value) in [
             (&["window_bg_color", "dialog_bg_color", "overview_bg_color"][..], window),
             (&["view_bg_color", "headerbar_bg_color"][..], view),
@@ -165,7 +165,7 @@ fn theme_css(palette: &str, accent: &str, dark: bool) -> String {
     let accent = if gdk::RGBA::parse(accent).is_ok() {
         Some(accent)
     } else {
-        colors.map(|(l, d)| if dark { d[4] } else { l[4] })
+        colors.map(|c| c[4])
     };
     if let Some(a) = accent {
         vars.push(("accent_bg_color", a.to_string()));
@@ -187,7 +187,67 @@ fn theme_css(palette: &str, accent: &str, dark: bool) -> String {
         }
         css += "}\n";
     }
+    if accent.is_some() {
+        // Selections are neutral in the default look; a chosen colour should show.
+        css += "\
+.files-grid > child:selected, .files-list > listview > row:selected, .navigation-sidebar > row:selected { background-color: alpha(@accent_bg_color, .3); }
+.files-grid > child:selected:hover, .files-list > listview > row:selected:hover, .navigation-sidebar > row:selected:hover { background-color: alpha(@accent_bg_color, .4); }
+";
+    }
     css
+}
+
+/// Themes installed as ~/.config/gtk-4.0/gtk.css outrank everything an app sets, which would leave
+/// our own themes without effect. GTK has no switch for that file and doesn't hand out its provider,
+/// so note every provider made while GTK starts, then drop the one holding that file.
+pub mod desktop_css {
+    use super::*;
+    use glib::{gobject_ffi, translate::*};
+    use std::sync::OnceLock;
+
+    static ORIGINAL: OnceLock<Option<unsafe extern "C" fn(*mut gobject_ffi::GObject)>> = OnceLock::new();
+    thread_local!(static SEEN: RefCell<Vec<gtk::CssProvider>> = const { RefCell::new(Vec::new()) });
+
+    unsafe extern "C" fn constructed(o: *mut gobject_ffi::GObject) {
+        unsafe {
+            if let Some(Some(f)) = ORIGINAL.get() {
+                f(o);
+            }
+            SEEN.with_borrow_mut(|s| s.push(from_glib_none(o as *mut gtk::ffi::GtkCssProvider)));
+        }
+    }
+
+    fn class() -> *mut gobject_ffi::GObjectClass {
+        // Never unreferenced: the class has to outlive the hook.
+        unsafe { gobject_ffi::g_type_class_ref(gtk::ffi::gtk_css_provider_get_type()) as *mut _ }
+    }
+
+    fn path() -> PathBuf {
+        glib::user_config_dir().join("gtk-4.0/gtk.css")
+    }
+
+    /// Call before GTK starts.
+    pub fn watch() {
+        if path().is_file() {
+            unsafe {
+                let c = class();
+                let _ = ORIGINAL.set((*c).constructed);
+                (*c).constructed = Some(constructed);
+            }
+        }
+    }
+
+    /// Call once GTK has started.
+    pub fn remove(display: &gdk::Display) {
+        let Some(original) = ORIGINAL.get() else { return };
+        unsafe { (*class()).constructed = *original };
+        let file = gtk::CssProvider::new();
+        file.load_from_path(path());
+        let css = file.to_str();
+        for p in SEEN.take().iter().filter(|p| p.to_str() == css) {
+            gtk::style_context_remove_provider_for_display(display, p);
+        }
+    }
 }
 
 pub fn apply_theme() {
@@ -205,6 +265,7 @@ pub fn user_css_path() -> PathBuf {
 }
 
 pub fn init_theme(display: &gdk::Display) {
+    desktop_css::remove(display);
     CSS.with(|p| gtk::style_context_add_provider_for_display(display, p, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION + 1));
     apply_theme();
     adw::StyleManager::default().connect_dark_notify(|_| apply_theme());
@@ -249,10 +310,19 @@ mod tests {
     }
 
     #[test]
-    fn palettes_parse() {
-        for (_, c) in PALETTES {
-            for v in c.iter().flat_map(|(l, d)| l.iter().chain(d.iter())) {
-                assert!(gdk::RGBA::parse(*v).is_ok(), "{v}");
+    fn palettes_are_readable() {
+        let light = |c: &str| {
+            let c = gdk::RGBA::parse(c).unwrap();
+            let f = |v: f32| if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) };
+            0.2126 * f(c.red()) + 0.7152 * f(c.green()) + 0.0722 * f(c.blue()) + 0.05
+        };
+        let contrast = |a, b| (light(a) / light(b)).max(light(b) / light(a));
+        for (name, l, d) in PALETTES {
+            for [window, view, sidebar, fg, accent] in [l, d] {
+                for bg in [window, view, sidebar] {
+                    assert!(contrast(fg, bg) >= 4.5, "{name}: {fg} on {bg}");
+                }
+                assert!(contrast("#ffffff", accent) >= 3.5, "{name}: white on {accent}");
             }
         }
     }

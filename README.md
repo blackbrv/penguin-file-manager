@@ -40,7 +40,9 @@ Optional extras: `sushi` (previews with <kbd>Space</kbd>), `bubblewrap` (sandbox
 
 ## Customize
 
-It follows the system's light or dark mode. In Preferences (<kbd>Ctrl</kbd>+<kbd>,</kbd>) you can choose light or dark, a palette (Default, Nord, Catppuccin, Gruvbox, Dracula, Black), an accent color, the density, and the sidebar's side and entries.
+It follows the system's light or dark mode. In Preferences (<kbd>Ctrl</kbd>+<kbd>,</kbd>) you can choose light or dark, one of 21 themes from a gallery of previews, an accent color, the density, and the sidebar's side and entries.
+
+A GTK theme in `~/.config/gtk-4.0/gtk.css` is ignored, as it would override these choices. To use it anyway, put `@import url("../gtk-4.0/gtk.css");` at the top of the stylesheet below.
 
 For anything else, write GTK CSS in `~/.config/penguin-file-manager/style.css`. It applies as soon as you save:
 

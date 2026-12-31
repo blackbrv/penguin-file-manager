@@ -677,6 +677,127 @@ fn group(title: &str, description: &str, rows: &[&gtk::Widget]) -> adw::Preferen
     g
 }
 
+/// Paints a small file manager window in a theme's colours.
+fn draw_theme(cr: &gtk::cairo::Context, w: f64, h: f64, [window, view, sidebar, fg, accent]: config::Colors) {
+    use std::f64::consts::{FRAC_PI_2, PI};
+    let fill = |color: &str, alpha: f64| {
+        let c = gdk::RGBA::parse(color).unwrap();
+        cr.set_source_rgba(c.red().into(), c.green().into(), c.blue().into(), alpha);
+        let _ = cr.fill();
+    };
+    let round = |x: f64, y: f64, w: f64, h: f64, r: f64| {
+        cr.new_sub_path();
+        cr.arc(x + w - r, y + r, r, -FRAC_PI_2, 0.0);
+        cr.arc(x + w - r, y + h - r, r, 0.0, FRAC_PI_2);
+        cr.arc(x + r, y + h - r, r, FRAC_PI_2, PI);
+        cr.arc(x + r, y + r, r, PI, PI + FRAC_PI_2);
+        cr.close_path();
+    };
+    round(0.0, 0.0, w, h, 8.0);
+    cr.clip();
+    let side = (w * 0.3).round();
+    cr.rectangle(0.0, 0.0, w, h);
+    fill(view, 1.0);
+    cr.rectangle(0.0, 0.0, side, h);
+    fill(sidebar, 1.0);
+    // Sidebar: a selected place and four more
+    round(5.0, 21.0, side - 10.0, 12.0, 4.0);
+    fill(accent, 0.3);
+    for i in 0..5 {
+        round(10.0, 25.0 + 14.0 * f64::from(i), side - 20.0 - f64::from(i % 3) * 4.0, 4.0, 2.0);
+        fill(fg, 0.75);
+    }
+    // Header: path bar and close button
+    round(side + 8.0, 6.0, w - side - 32.0, 11.0, 4.0);
+    fill(fg, 0.12);
+    round(side + 13.0, 9.5, 30.0, 4.0, 2.0);
+    fill(fg, 0.75);
+    round(w - 18.0, 6.0, 11.0, 11.0, 5.5);
+    fill(fg, 0.15);
+    // Files, the first one selected
+    let step = (w - side - 8.0) / 3.0;
+    for i in 0..6 {
+        let (x, y) = (side + 4.0 + step * f64::from(i % 3), 23.0 + 33.0 * f64::from(i / 3));
+        if i == 0 {
+            round(x + 1.0, y, step - 2.0, 31.0, 5.0);
+            fill(accent, 0.3);
+        }
+        let left = x + step / 2.0 - 10.0;
+        round(left, y + 4.0, 9.0, 6.0, 1.5);
+        fill("#438de6", 1.0);
+        round(left, y + 6.0, 20.0, 13.0, 2.0);
+        fill("#62a0ea", 1.0);
+        round(left + 1.0, y + 23.0, 18.0, 3.0, 1.5);
+        fill(fg, 0.75);
+    }
+    // A button in the accent colour
+    round(w - 40.0, h - 16.0, 34.0, 11.0, 4.0);
+    fill(accent, 1.0);
+    round(w - 32.0, h - 12.0, 18.0, 3.0, 1.5);
+    fill("#ffffff", 1.0);
+    round(0.5, 0.5, w - 1.0, h - 1.0, 8.0);
+    let c = gdk::RGBA::parse(if view == window { fg } else { window }).unwrap();
+    cr.set_source_rgba(c.red().into(), c.green().into(), c.blue().into(), 0.3);
+    cr.set_line_width(1.0);
+    let _ = cr.stroke();
+}
+
+/// Themes as pictures; picking one applies it straight away.
+fn choose_theme(w: &impl IsA<gtk::Widget>, picked: impl Fn(&str) + 'static) {
+    let flow = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).homogeneous(true).min_children_per_line(2).max_children_per_line(4)
+        .row_spacing(6).column_spacing(6).margin_start(12).margin_end(12).margin_top(6).margin_bottom(12).valign(gtk::Align::Start).build();
+    let picked = Rc::new(picked);
+    let style = adw::StyleManager::default();
+    let now = config::get("palette");
+    let mut first: Option<gtk::ToggleButton> = None;
+    let mut current = None;
+    for (name, light, dark) in config::PALETTES {
+        let art = gtk::DrawingArea::builder().content_width(156).content_height(98).halign(gtk::Align::Center).build();
+        let s = style.clone();
+        art.set_draw_func(move |_, cr, w, h| draw_theme(cr, w.into(), h.into(), if s.is_dark() { *dark } else { *light }));
+        let card = gtk::Box::new(gtk::Orientation::Vertical, 6);
+        card.append(&art);
+        card.append(&gtk::Label::new(Some(name)));
+        let b = gtk::ToggleButton::builder().child(&card).active(*name == now).build();
+        b.set_group(first.as_ref());
+        b.add_css_class("flat");
+        b.add_css_class("theme-card");
+        let picked = picked.clone();
+        b.connect_clicked(move |_| {
+            config::set("palette", name);
+            picked(name);
+        });
+        if *name == now {
+            current = Some(b.clone());
+        }
+        first.get_or_insert_with(|| b.clone());
+        flow.append(&b);
+        // The button takes the focus, not the cell around it.
+        if let Some(cell) = b.parent() {
+            cell.set_focusable(false);
+        }
+    }
+    let view = adw::ToolbarView::builder()
+        .content(&gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).child(&flow).build()).build();
+    view.add_top_bar(&adw::HeaderBar::new());
+    let d = adw::Dialog::builder().title("Themes").content_width(760).content_height(620).child(&view).build();
+    d.set_focus(current.as_ref());
+    // Repaint the pictures when the system turns light or dark.
+    let f = flow.downgrade();
+    let id = style.connect_dark_notify(move |_| {
+        let mut cell = f.upgrade().and_then(|f| f.first_child());
+        while let Some(c) = cell {
+            if let Some(art) = c.first_child().and_then(|b| b.first_child()).and_then(|b| b.first_child()) {
+                art.queue_draw();
+            }
+            cell = c.next_sibling();
+        }
+    });
+    let id = std::cell::Cell::new(Some(id));
+    d.connect_closed(move |_| id.take().into_iter().for_each(|id| style.disconnect(id)));
+    d.present(Some(w));
+}
+
 pub fn preferences(w: &impl IsA<gtk::Widget>) {
     const WHERE: &[(&str, &str)] = &[("local", "On This Device Only"), ("always", "All Locations"), ("never", "Never")];
     let general = page(&[
@@ -701,12 +822,9 @@ pub fn preferences(w: &impl IsA<gtk::Widget>) {
     general.set_title("General");
     general.set_icon_name(Some("preferences-system-symbolic"));
 
-    let palettes: &'static [(&str, &str)] = &[
-        ("Default", "Default"), ("Nord", "Nord"), ("Catppuccin", "Catppuccin"), ("Gruvbox", "Gruvbox"), ("Dracula", "Dracula"), ("Black", "Black and White"),
-    ];
     let accent = adw::ActionRow::builder().title("Accent Color").build();
     let swatches = gtk::Box::builder().spacing(8).valign(gtk::Align::Center).build();
-    let auto = gtk::ToggleButton::builder().icon_name("object-select-symbolic").tooltip_text("Follow System").valign(gtk::Align::Center).build();
+    let auto = gtk::ToggleButton::builder().icon_name("object-select-symbolic").tooltip_text("Theme’s Own Color").valign(gtk::Align::Center).build();
     auto.add_css_class("swatch");
     auto.set_active(config::get("accent") == "system");
     auto.connect_clicked(|_| config::set("accent", "system"));
@@ -720,6 +838,18 @@ pub fn preferences(w: &impl IsA<gtk::Widget>) {
         swatches.append(&b);
     }
     accent.add_suffix(&swatches);
+
+    let theme = adw::ActionRow::builder().title("_Theme").use_underline(true).subtitle(config::get("palette")).activatable(true).build();
+    theme.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
+    theme.connect_activated(move |row| {
+        let (r, auto) = (row.clone(), auto.clone());
+        choose_theme(row, move |name| {
+            r.set_subtitle(name);
+            // A theme comes with its own accent; another can be picked afterwards.
+            auto.set_active(true);
+            config::set("accent", "system");
+        });
+    });
 
     let css = adw::ActionRow::builder().title("Custom Stylesheet").subtitle("CSS that changes any part of the app. Applied as soon as it's saved.").build();
     let edit = gtk::Button::builder().label("Edit").valign(gtk::Align::Center).build();
@@ -741,7 +871,7 @@ pub fn preferences(w: &impl IsA<gtk::Widget>) {
     let look = page(&[
         &group("Theme", "", &[
             combo("color-scheme", "_Style", &[("system", "Follow System"), ("light", "Light"), ("dark", "Dark")]).upcast_ref(),
-            combo("palette", "_Palette", palettes).upcast_ref(),
+            theme.upcast_ref(),
             accent.upcast_ref(),
         ]),
         &group("Layout", "", &[

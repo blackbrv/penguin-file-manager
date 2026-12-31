@@ -77,6 +77,7 @@ fn main() -> glib::ExitCode {
         }
         glib::ExitCode::SUCCESS
     });
+    config::desktop_css::watch();
     app.run()
 }
 

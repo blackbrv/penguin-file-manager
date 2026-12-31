@@ -1,6 +1,6 @@
 # Builds the checkout this file is in: cd packaging && makepkg -si
 pkgname=penguin-file-manager
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='A fast file manager that looks and feels like GNOME Files'
 arch=(x86_64 aarch64)
